@@ -1,4 +1,4 @@
-import { ArrowLeft, Boxes, Calculator, Save } from "lucide-react";
+import { ArrowLeft, Boxes, CalendarDays, Calculator, Package, Save, ShoppingCart, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { calculatePreview } from "../utils/calculations";
@@ -28,6 +28,8 @@ export default function RecordForm({
   );
   const [errors, setErrors] = useState({});
   const preview = useMemo(() => calculatePreview(values), [values]);
+  const quantityInvalid = Number(values.qty_sold || 0) > Number(values.qty_bought || 0);
+  const isEdit = title.toLowerCase().startsWith("edit");
   const change = (e) =>
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
   const submit = (e) => {
@@ -61,12 +63,12 @@ export default function RecordForm({
       <form className="record-form" onSubmit={submit}>
         <section className="form-card">
           <div className="section-title">
-            <h2>Record details</h2>
+            <h2><Package size={18} /> Record details</h2>
             <p>Enter the purchase and sales information.</p>
           </div>
           <div className="form-grid">
             <label>
-              Date
+              <span className="field-label"><CalendarDays size={14} /> Date</span>
               <input
                 type="date"
                 name="date"
@@ -76,7 +78,7 @@ export default function RecordForm({
               {errors.date && <small>{errors.date}</small>}
             </label>
             <label>
-              Product
+              <span className="field-label"><Package size={14} /> Product</span>
               <input
                 placeholder="e.g. PS5 Controller"
                 name="product"
@@ -86,7 +88,7 @@ export default function RecordForm({
               {errors.product && <small>{errors.product}</small>}
             </label>
             <label>
-              Buying Price (TSh)
+              <span className="field-label"><Wallet size={14} /> Buying Price (TSh)</span>
               <input
                 type="number"
                 min="0"
@@ -99,7 +101,7 @@ export default function RecordForm({
               {errors.buying_price && <small>{errors.buying_price}</small>}
             </label>
             <label>
-              Quantity Bought
+              <span className="field-label"><Package size={14} /> Quantity Bought</span>
               <input
                 type="number"
                 min="0"
@@ -112,7 +114,7 @@ export default function RecordForm({
               {errors.qty_bought && <small>{errors.qty_bought}</small>}
             </label>
             <label>
-              Selling Price (TSh)
+              <span className="field-label"><Wallet size={14} /> Selling Price (TSh)</span>
               <input
                 type="number"
                 min="0"
@@ -125,7 +127,7 @@ export default function RecordForm({
               {errors.selling_price && <small>{errors.selling_price}</small>}
             </label>
             <label>
-              Quantity Sold
+              <span className="field-label"><ShoppingCart size={14} /> Quantity Sold</span>
               <input
                 type="number"
                 min="0"
@@ -142,7 +144,7 @@ export default function RecordForm({
         <section className="preview-card">
           <div className="section-title">
             <h2>
-              <Calculator size={19} /> Live calculation
+              <Calculator size={19} /> Live Calculation Preview
             </h2>
             <p>Final totals are securely recalculated by the server.</p>
           </div>
@@ -176,14 +178,15 @@ export default function RecordForm({
               </strong>
             </div>
           </div>
+          {quantityInvalid && <div className="form-warning">Quantity sold cannot be greater than quantity bought.</div>}
         </section>
         <div className="form-actions">
           <Link className="btn secondary" to="/dashboard">
             Cancel
           </Link>
-          <button className="btn primary" disabled={submitting}>
+          <button className="btn primary" disabled={submitting || quantityInvalid}>
             <Save size={17} />
-            {submitting ? "Saving..." : "Save Record"}
+            {submitting ? (isEdit ? "Updating..." : "Saving...") : (isEdit ? "Update Record" : "Save Record")}
           </button>
         </div>
       </form>

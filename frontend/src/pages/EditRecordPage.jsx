@@ -33,7 +33,7 @@ export default function EditRecordPage() {
     setSaving(true);
     try {
       await apiClient.put(`/records/${id}/`, values);
-      toast.success("Inventory record updated");
+      toast.success("Record updated successfully.");
       navigate("/dashboard");
     } catch (e) {
       const d = e.response?.data || {};

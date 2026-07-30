@@ -4,6 +4,7 @@ export default function SummaryCard({
   icon: Icon,
   tone = "blue",
   valueClass = "",
+  hint = "",
 }) {
   return (
     <article className={`summary-card ${tone}`}>
@@ -13,6 +14,7 @@ export default function SummaryCard({
       <div>
         <span>{label}</span>
         <strong className={valueClass}>{value}</strong>
+        {hint && <small>{hint}</small>}
       </div>
     </article>
   );

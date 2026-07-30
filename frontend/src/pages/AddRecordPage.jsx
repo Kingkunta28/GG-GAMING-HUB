@@ -18,7 +18,7 @@ export default function AddRecordPage() {
     setSaving(true);
     try {
       await apiClient.post("/records/", values);
-      toast.success("Inventory record added");
+      toast.success("Record added successfully.");
       navigate("/dashboard");
     } catch (e) {
       setErrors(serverErrors(e.response?.data));

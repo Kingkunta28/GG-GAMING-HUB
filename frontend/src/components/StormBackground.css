@@ -1,0 +1,4 @@
+.storm-background{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;z-index:0;pointer-events:none;background:#030610}
+.storm-background canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.storm-vignette{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 38%,rgba(0,2,10,.35) 76%,rgba(0,2,10,.72) 100%),linear-gradient(180deg,rgba(2,5,13,.12),rgba(2,5,13,.3));mix-blend-mode:multiply}
+@media(prefers-reduced-motion:reduce){.storm-background{background:radial-gradient(circle at 75% 15%,rgba(88,46,170,.18),transparent 38%),radial-gradient(circle at 15% 20%,rgba(0,128,220,.12),transparent 36%),linear-gradient(135deg,#02040a,#071127 48%,#120d28)}}

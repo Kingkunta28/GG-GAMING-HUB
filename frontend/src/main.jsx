@@ -9,7 +9,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
       <App />
-      <Toaster position="top-right" />
+      <Toaster position="top-right" toastOptions={{ className: "gaming-toast", duration: 3500 }} />
     </BrowserRouter>
   </React.StrictMode>,
 );
