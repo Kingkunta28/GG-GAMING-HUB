@@ -14,7 +14,7 @@ export default function RecordModal({ record, onClose }) {
   if (!record) return null;
   const stock = getStockStatus(record.qty_remaining);
   const fields = [
-    ["Date", formatDate(record.date)], ["Buying Price", formatCurrency(record.buying_price)],
+    ["Date", formatDate(record.date)], ["Category", record.category], ["Buying Price", formatCurrency(record.buying_price)],
     ["Quantity Bought", record.qty_bought], ["Selling Price", formatCurrency(record.selling_price)],
     ["Quantity Sold", record.qty_sold], ["Quantity Remaining", record.qty_remaining],
     ["Total Cost", formatCurrency(record.total_cost)], ["Revenue", formatCurrency(record.revenue)],

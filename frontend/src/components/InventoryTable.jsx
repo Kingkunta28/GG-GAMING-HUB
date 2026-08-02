@@ -27,12 +27,13 @@ const RowActions = ({ record, onView, onDelete }) => <div className="actions">
 export default function InventoryTable({ records, onView, onDelete }) {
   return <>
     <div className="table-scroll"><table className="inventory-table">
-      <thead><tr>{["Date","Product","Buying Price","Qty Bought","Selling Price","Qty Sold","Qty Remaining","Total Cost","Revenue","Profit","Actions"].map(header=><th key={header}>{header}</th>)}</tr></thead>
+      <thead><tr>{["Date","Product","Category","Buying Price","Qty Bought","Selling Price","Qty Sold","Qty Remaining","Total Cost","Revenue","Profit","Actions"].map(header=><th key={header}>{header}</th>)}</tr></thead>
       <tbody>{records.map(record => {
         const stock = getStockStatus(record.qty_remaining);
         return <tr key={record.id}>
           <td className="date-cell">{formatDate(record.date)}</td>
           <td className="product-cell">{record.product}</td>
+          <td>{record.category}</td>
           <td className="money">{formatCurrency(record.buying_price)}</td><td className="quantity">{record.qty_bought}</td>
           <td className="money">{formatCurrency(record.selling_price)}</td><td className="quantity">{record.qty_sold}</td>
           <td className="quantity"><strong>{record.qty_remaining}</strong><span className={`stock-badge ${stock.className}`}>{stock.label}</span></td>
@@ -44,7 +45,7 @@ export default function InventoryTable({ records, onView, onDelete }) {
     <div className="record-card-list">{records.map(record => {
       const stock=getStockStatus(record.qty_remaining);
       return <article className="record-card" key={record.id}>
-        <div className="record-card-head"><div><strong>{record.product}</strong><span>{formatDate(record.date)}</span></div><span className={`stock-badge ${stock.className}`}>{stock.label}</span></div>
+        <div className="record-card-head"><div><strong>{record.product}</strong><span>{record.category} · {formatDate(record.date)}</span></div><span className={`stock-badge ${stock.className}`}>{stock.label}</span></div>
         <div className="record-card-stats"><div><span>Remaining</span><strong>{record.qty_remaining}</strong></div><div><span>Revenue</span><strong>{formatCurrency(record.revenue)}</strong></div><div><span>Profit</span><Profit value={record.profit}/></div></div>
         <RowActions record={record} onView={onView} onDelete={onDelete}/>
       </article>;

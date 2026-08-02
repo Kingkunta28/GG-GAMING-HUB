@@ -5,7 +5,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import apiClient from "../api/axiosClient";
+import { deleteRecordById, listRecords, summarize } from "../services/inventoryDb";
+import { exportInventoryPdf } from "../utils/exportPdf";
 import DeleteModal from "../components/DeleteModal";
 import EmptyState from "../components/EmptyState";
 import InventoryTable from "../components/InventoryTable";
@@ -26,36 +27,27 @@ export default function DashboardPage(){
 
   const load=useCallback(async(quiet=false)=>{
     if(!quiet)setLoading(true);
-    const params={search:search||undefined};
     try{
-      const [recordResponse,summaryResponse]=await Promise.all([
-        apiClient.get("/records/",{params:{...params,ordering}}),
-        apiClient.get("/records/summary/",{params}),
-      ]);
-      setRecords(recordResponse.data.results||recordResponse.data);setSummary(summaryResponse.data);setUpdatedAt(new Date());
+      const savedRecords=await listRecords({search,ordering});
+      setRecords(savedRecords);setSummary(summarize(savedRecords));setUpdatedAt(new Date());
       if(quiet)toast.success("Inventory refreshed.");
-    }catch{toast.error("Unable to connect to the server.");}finally{setLoading(false);}
+    }catch{toast.error("Unable to read local inventory.");}finally{setLoading(false);}
   },[search,ordering]);
   useEffect(()=>{const timer=setTimeout(()=>load(),search?300:0);return()=>clearTimeout(timer)},[load,search]);
 
   const confirmDelete=async()=>{
     setDeleting(true);
-    try{await apiClient.delete(`/records/${deleteRecord.id}/`);toast.success("Record deleted successfully.");setDeleteRecord(null);load();}
+    try{await deleteRecordById(deleteRecord.id);toast.success("Record deleted successfully.");setDeleteRecord(null);load();}
     catch{toast.error("Unable to delete the record.");}finally{setDeleting(false);}
   };
   const exportPdf=async()=>{
     setExporting(true);
     try{
-      const response=await apiClient.get("/records/export-pdf/",{params:{search:search||undefined},responseType:"blob"});
-      const url=URL.createObjectURL(new Blob([response.data],{type:"application/pdf"}));const link=document.createElement("a");
-      link.href=url;link.download=`GG_Gaming_Hub_Inventory_One_Page_${new Date().toISOString().slice(0,10)}.pdf`;
-      document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);toast.success("PDF exported successfully.");
+      await exportInventoryPdf(records,summary);toast.success("PDF exported successfully.");
     }catch{toast.error("Unable to export inventory PDF.");}finally{setExporting(false);}
   };
-  const previewPdf=()=>{
-    setPreviewing(true);const params=new URLSearchParams({preview:"true"});if(search)params.set("search",search);
-    const popup=window.open(`${apiClient.defaults.baseURL.replace(/\/$/,"")}/records/export-pdf/?${params}`,"_blank");
-    if(!popup)toast.error("Allow pop-ups to preview the inventory PDF.");setTimeout(()=>setPreviewing(false),800);
+  const previewPdf=async()=>{
+    setPreviewing(true);await exportInventoryPdf(records,summary);toast.success("Offline PDF generated.");setTimeout(()=>setPreviewing(false),300);
   };
   const lowStock=useMemo(()=>records.filter(record=>Number(record.qty_remaining)<=5).length,[records]);
   const profit=Number(summary.total_profit||0);

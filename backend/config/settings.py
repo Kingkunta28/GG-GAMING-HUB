@@ -1,4 +1,6 @@
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlparse
+
 from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -32,7 +34,19 @@ TEMPLATES = [{
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+database_url = urlparse(config("DATABASE_URL"))
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(database_url.path.lstrip("/")),
+        "USER": unquote(database_url.username or ""),
+        "PASSWORD": unquote(database_url.password or ""),
+        "HOST": database_url.hostname or "",
+        "PORT": database_url.port or 5432,
+        "OPTIONS": dict(parse_qsl(database_url.query)),
+        "CONN_MAX_AGE": 60,
+    }
+}
 AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Dar_es_Salaam"

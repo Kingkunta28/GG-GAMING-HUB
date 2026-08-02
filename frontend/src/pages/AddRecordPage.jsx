@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import apiClient from "../api/axiosClient";
+import { createRecord } from "../services/inventoryDb";
 import RecordForm from "../components/RecordForm";
 
 const serverErrors = (data) =>
@@ -17,7 +17,7 @@ export default function AddRecordPage() {
   const save = async (values, setErrors) => {
     setSaving(true);
     try {
-      await apiClient.post("/records/", values);
+      await createRecord(values);
       toast.success("Record added successfully.");
       navigate("/dashboard");
     } catch (e) {

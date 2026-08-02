@@ -20,6 +20,7 @@ export default function RecordForm({
     initial || {
       date: localDate(),
       product: "",
+      category: "General",
       buying_price: "",
       qty_bought: "",
       selling_price: "",
@@ -37,6 +38,7 @@ export default function RecordForm({
     const next = {};
     if (!values.date) next.date = "Date is required.";
     if (!values.product.trim()) next.product = "Product name is required.";
+    if (!values.category.trim()) next.category = "Category is required.";
     ["buying_price", "qty_bought", "selling_price", "qty_sold"].forEach((k) => {
       if (values[k] === "" || Number(values[k]) < 0)
         next[k] = "Enter a value of zero or more.";
@@ -86,6 +88,11 @@ export default function RecordForm({
                 onChange={change}
               />
               {errors.product && <small>{errors.product}</small>}
+            </label>
+            <label>
+              <span className="field-label"><Boxes size={14} /> Category</span>
+              <input placeholder="e.g. Controllers" name="category" value={values.category} onChange={change} />
+              {errors.category && <small>{errors.category}</small>}
             </label>
             <label>
               <span className="field-label"><Wallet size={14} /> Buying Price (TSh)</span>
@@ -146,7 +153,7 @@ export default function RecordForm({
             <h2>
               <Calculator size={19} /> Live Calculation Preview
             </h2>
-            <p>Final totals are securely recalculated by the server.</p>
+            <p>Final totals are recalculated and stored locally on this device.</p>
           </div>
           <div className="preview-grid">
             <div>
